@@ -1,0 +1,6 @@
+{
+  "name": "kalkulator-spek-bm-25",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

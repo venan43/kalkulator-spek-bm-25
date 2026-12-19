@@ -1,0 +1,10 @@
+{
+  "name": "Kalkulator Spesifikasi Umum 2025 Bina Marga",
+  "short_name": "Spek BM 2025",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#14365d",
+  "lang": "id"
+}
