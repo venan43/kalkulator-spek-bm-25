@@ -35,8 +35,14 @@ export function parseTempel(teks) {
   const baris = [];
   const galat = [];
   for (const r of isi) {
-    if (r.s.length === n) baris.push(r.s);
-    else galat.push({ baris: r.no, teks: r.t.trim(), pesan: `jumlah kolom ${r.s.length}, seharusnya ${n}` });
+    const s = [...r.s];
+    while (s.length > n && s[s.length - 1] === '') s.pop(); // sel kosong berlebih di ujung
+    if (s.length > n) {
+      galat.push({ baris: r.no, teks: r.t.trim(), pesan: `jumlah kolom ${s.length}, seharusnya ${n}` });
+      continue;
+    }
+    while (s.length < n) s.push(''); // kekurangan kolom di ujung = sel kosong
+    baris.push(s);
   }
   return { kepala, baris, galat };
 }

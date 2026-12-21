@@ -75,10 +75,13 @@ export function petakanTempel(baris, peta) {
 /**
  * Tebak pasangan kolom tempelan → kunci tujuan.
  * 1) Judul yang diawali label tujuan (seperti di template Excel) – label terpanjang menang.
- * 2) Sisanya: judul yang memuat kata pertama label, lalu urutan kolom (kecuali tujuan "juga:").
- * @param {string[]} namaKepala @param {{kunci:string,label:string}[]} tujuan @returns {Record<string, number>}
+ * 2) Tempelan berjudul: kata pertama label, hanya bila tepat satu kolom yang belum terpakai memuatnya;
+ *    selain itu -1 (tidak dipasang) – kolom yang tidak ada di tempelan tidak boleh diisi kolom lain.
+ * 3) Tempelan tanpa judul: urutan kolom tabel (kecuali tujuan "juga:").
+ * @param {string[]} namaKepala @param {{kunci:string,label:string}[]} tujuan @param {{adaJudul?:boolean}} [opsi]
+ * @returns {Record<string, number>}
  */
-export function tebakPeta(namaKepala, tujuan) {
+export function tebakPeta(namaKepala, tujuan, { adaJudul = true } = {}) {
   const norm = (s) => String(s).toLowerCase().trim();
   const peta = {};
   namaKepala.forEach((nama, i) => {
@@ -89,11 +92,17 @@ export function tebakPeta(namaKepala, tujuan) {
       .sort((a, b) => b.label.length - a.label.length)[0];
     if (cocok) peta[cocok.kunci] = i;
   });
+  const terpakai = () => new Set(Object.values(peta));
   tujuan.forEach((t, ti) => {
     if (peta[t.kunci] !== undefined) return;
+    if (!adaJudul) {
+      peta[t.kunci] = ti < namaKepala.length && !t.kunci.startsWith('juga:') && !terpakai().has(ti) ? ti : -1;
+      return;
+    }
     const kata = norm(t.label).split(' ')[0];
-    const tebak = namaKepala.findIndex((x) => norm(x).includes(kata));
-    peta[t.kunci] = tebak >= 0 ? tebak : (ti < namaKepala.length && !t.kunci.startsWith('juga:') ? ti : -1);
+    const pakai = terpakai();
+    const calon = namaKepala.map((x, i) => i).filter((i) => !pakai.has(i) && norm(namaKepala[i]).includes(kata));
+    peta[t.kunci] = calon.length === 1 ? calon[0] : -1;
   });
   return peta;
 }
