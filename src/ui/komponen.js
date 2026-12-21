@@ -1,7 +1,8 @@
 // Komponen UI bersama. Semua isian hanya disimpan di localStorage perangkat ini.
 import { formatAngka } from '../hitung/angka.js';
 import { parseTempel } from '../hitung/tempel.js';
-import { bacaNilai, petakanTempel } from '../hitung/formulir.js';
+import { bacaNilai, petakanTempel, tebakPeta } from '../hitung/formulir.js';
+import { tujuanTempel, unduhTemplate } from '../ekspor/template.js';
 import { teksSumber } from '../aturan/sumber.js';
 
 const AWALAN = 'spek-bm:';
@@ -181,17 +182,15 @@ function kotakTempel(def, terapkan) {
   const peta = h('div', { class: 'peta-kolom' });
   const info = h('div', { class: 'galat' });
   let hasilParse = null;
-  const tujuan = def.tabel.kolom.map((k) => ({ kunci: k.kunci, label: k.label }))
-    .concat((def.tempelJuga?.kolom ?? []).map((k) => ({ kunci: `juga:${k.kunci}`, label: k.label })));
-  const pilihan = {};
+  const tujuan = tujuanTempel(def);
+  let pilihan = {};
 
   const baca = () => {
     hasilParse = parseTempel(ta.value);
     const n = hasilParse.kepala?.length ?? hasilParse.baris[0]?.length ?? 0;
     const nama = Array.from({ length: n }, (_, i) => hasilParse.kepala?.[i] || `Kolom ${i + 1}`);
-    peta.replaceChildren(...tujuan.map((t, ti) => {
-      const tebak = nama.findIndex((x) => x.toLowerCase().includes(t.label.toLowerCase().split(' ')[0]));
-      pilihan[t.kunci] = tebak >= 0 ? tebak : (ti < n && !t.kunci.startsWith('juga:') ? ti : -1);
+    pilihan = tebakPeta(nama, tujuan);
+    peta.replaceChildren(...tujuan.map((t) => {
       return h('div', { class: 'medan' }, h('label', {}, t.label),
         h('select', { onchange: (e) => { pilihan[t.kunci] = Number(e.target.value); } },
           h('option', { value: -1 }, '(tidak ada)'),
@@ -218,6 +217,8 @@ function kotakTempel(def, terapkan) {
   };
 
   return h('details', { class: 'tempel' }, h('summary', {}, 'Tempel dari Excel / Civil 3D'),
+    h('p', { class: 'catatan' }, 'Belum punya tabelnya? Unduh template Excel, isi, lalu salin semua sel termasuk judul dan tempel di sini.'),
+    h('div', { class: 'aksi' }, h('button', { type: 'button', onclick: () => unduhTemplate(def) }, 'Unduh template Excel')),
     ta,
     h('div', { class: 'aksi' }, h('button', { type: 'button', onclick: baca }, 'Baca kolom')),
     peta,

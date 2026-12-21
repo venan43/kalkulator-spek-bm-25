@@ -29,6 +29,8 @@ dan langkah hitung. Bagian spek yang teksnya ambigu dicatat di [PERLU-CEK.md](PE
 - Isian tersimpan otomatis **hanya di perangkat** (localStorage); tombol *Bersihkan* menghapusnya.
 - Tabel bisa diisi per baris di HP atau dengan **Tempel dari Excel / Civil 3D** (salin sel, tempel, pilih kolom).
   Angka boleh memakai koma desimal (12,5) dan STA boleh ditulis 0+025.
+- Belum punya tabelnya? Di kotak *Tempel dari Excel* ada tombol **Unduh template Excel** (dibuat di perangkat, jalan juga
+  saat offline). Isi lembar "Isian", salin semua sel termasuk judul, lalu tempel – kolom terpasang otomatis.
 - *Cetak* menghasilkan lampiran berita acara (kepala cetakan opsional: paket, lokasi, tanggal, pemeriksa).
 
 ## Mengaktifkan GitHub Pages
