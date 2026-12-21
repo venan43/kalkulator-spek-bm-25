@@ -36,7 +36,26 @@ test('alur balik: judul template ditempel → tiap kolom terpetakan ke kuncinya 
 });
 
 test('tebakPeta: tanpa judul template tetap memakai tebakan lama (kata pertama / urutan)', () => {
-  const peta = tebakPeta(['Kolom 1', 'Kolom 2'], [{ kunci: 'sta', label: 'STA' }, { kunci: 'luas', label: 'Luas galian' }]);
+  const peta = tebakPeta(['Kolom 1', 'Kolom 2'], [{ kunci: 'sta', label: 'STA' }, { kunci: 'luas', label: 'Luas galian' }], { adaJudul: false });
   assert.deepEqual(peta, { sta: 0, luas: 1 });
   assert.deepEqual(tebakPeta(['luas', 'sta'], [{ kunci: 'sta', label: 'STA' }, { kunci: 'luas', label: 'Luas galian' }]), { sta: 1, luas: 0 });
+});
+
+test('tebakPeta: kolom yang tidak ada di tempelan berjudul → tidak dipasang (bukan menurut urutan)', () => {
+  // tempelan dari tabel lama: tanpa kolom luas tidak diterima, kadar aspal seg., kelarutan seg.
+  const kepala = ['Panjang (m)', 'Lebar rata-rata (m)', 'Tebal rancangan (cm)', 'Tebal core (cm)', 'Kepadatan core (t/m³)',
+    'Berat timbangan (t)', 'IRI awal rata-rata (m/km)', 'Keterangan', 'Catatan lain'];
+  const peta = tebakPeta(kepala, tujuanTempel(aspal), { adaJudul: true });
+  assert.equal(peta.kelarutan, -1);
+  assert.equal(peta.kadarAspalEkstraksi, -1);
+  assert.equal(peta.luasTidakDiterima, -1);
+  assert.equal(peta.coreCm, 3);
+  assert.equal(peta.beratTimbangan, 5);
+  assert.equal(peta.iri, 6);
+});
+
+test('tebakPeta: tebakan kata pertama hanya bila satu-satunya kolom yang belum terpakai', () => {
+  const t = [{ kunci: 'a', label: 'Tebal rancangan' }, { kunci: 'b', label: 'Tebal core' }];
+  assert.deepEqual(tebakPeta(['tebal 1', 'tebal 2'], t, { adaJudul: true }), { a: -1, b: -1 });
+  assert.deepEqual(tebakPeta(['TEBAL RENCANA', 'x'], [t[0]], { adaJudul: true }), { a: 0 });
 });

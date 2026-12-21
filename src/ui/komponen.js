@@ -189,7 +189,7 @@ function kotakTempel(def, terapkan) {
     hasilParse = parseTempel(ta.value);
     const n = hasilParse.kepala?.length ?? hasilParse.baris[0]?.length ?? 0;
     const nama = Array.from({ length: n }, (_, i) => hasilParse.kepala?.[i] || `Kolom ${i + 1}`);
-    pilihan = tebakPeta(nama, tujuan);
+    pilihan = tebakPeta(nama, tujuan, { adaJudul: !!hasilParse.kepala });
     peta.replaceChildren(...tujuan.map((t) => {
       return h('div', { class: 'medan' }, h('label', {}, t.label),
         h('select', { onchange: (e) => { pilihan[t.kunci] = Number(e.target.value); } },
