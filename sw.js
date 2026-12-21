@@ -1,5 +1,5 @@
 // Service worker: cache-first untuk semua berkas statis. Naikkan VERSI setiap rilis.
-const VERSI = 'spek-bm-v1';
+const VERSI = 'spek-bm-v2';
 const BERKAS = [
   './', './index.html', './gaya.css', './manifest.webmanifest',
   './src/aturan/rentang.js',
@@ -9,6 +9,8 @@ const BERKAS = [
   './src/aturan/seksi-6-3.js',
   './src/aturan/seksi-7-1.js',
   './src/aturan/sumber.js',
+  './src/ekspor/template.js',
+  './src/ekspor/xlsx.js',
   './src/hitung/angka.js',
   './src/hitung/aspal.js',
   './src/hitung/beton.js',

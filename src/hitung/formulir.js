@@ -71,3 +71,29 @@ export function petakanTempel(baris, peta) {
     return r;
   });
 }
+
+/**
+ * Tebak pasangan kolom tempelan → kunci tujuan.
+ * 1) Judul yang diawali label tujuan (seperti di template Excel) – label terpanjang menang.
+ * 2) Sisanya: judul yang memuat kata pertama label, lalu urutan kolom (kecuali tujuan "juga:").
+ * @param {string[]} namaKepala @param {{kunci:string,label:string}[]} tujuan @returns {Record<string, number>}
+ */
+export function tebakPeta(namaKepala, tujuan) {
+  const norm = (s) => String(s).toLowerCase().trim();
+  const peta = {};
+  namaKepala.forEach((nama, i) => {
+    const n = norm(nama);
+    const cocok = tujuan
+      .filter((t) => peta[t.kunci] === undefined)
+      .filter((t) => { const l = norm(t.label); return n === l || (n.startsWith(l) && /[\s(–-]/.test(n[l.length])); })
+      .sort((a, b) => b.label.length - a.label.length)[0];
+    if (cocok) peta[cocok.kunci] = i;
+  });
+  tujuan.forEach((t, ti) => {
+    if (peta[t.kunci] !== undefined) return;
+    const kata = norm(t.label).split(' ')[0];
+    const tebak = namaKepala.findIndex((x) => norm(x).includes(kata));
+    peta[t.kunci] = tebak >= 0 ? tebak : (ti < namaKepala.length && !t.kunci.startsWith('juga:') ? ti : -1);
+  });
+  return peta;
+}
